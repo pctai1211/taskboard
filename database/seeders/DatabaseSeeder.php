@@ -21,5 +21,7 @@ class DatabaseSeeder extends Seeder
             'name' => 'Test User',
             'email' => 'test@example.com',
         ]);
+        \App\Models\Project::factory(20)->create();
+        \App\Models\Project::factory(5)->archived()->create();
     }
 }
