@@ -1,0 +1,81 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\IndexTaskRequest;
+use App\Http\Requests\StoreTaskRequest;
+use App\Http\Requests\UpdateTaskRequest;
+use App\Http\Resources\TaskResource;
+use App\Models\Task;
+use Illuminate\Support\Facades\DB;
+
+class TaskController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     */
+    public function index(IndexTaskRequest $req)
+    {
+        $tasks = Task::query()
+            ->with($req->includes())
+            ->withCount('comments')
+            ->when($req->validated('status'), fn($q, $v) => $q->where('status', $v))
+            ->when($req->validated('priority'), fn($q, $v) => $q->where('priority', $v))
+            ->when($req->validated('project_id'), fn($q, $v) => $q->where('project_id', $v))
+            ->when($req->validated('tag'), fn($q, $v) => $q->whereHas('tags', fn($t) => $t->where('name', $v)))
+            ->when($req->validated('search'), fn($q, $v) => $q->search($v))
+            ->when($req->boolean('overdue'), fn($q) => $q->overdue())
+            ->sorted($req->validated('sort', '-created_at'))
+            ->paginate($req->integer('per_page', 15))
+            ->withQueryString();
+        return TaskResource::collection($tasks);
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(StoreTaskRequest $request)
+    {
+        $task = DB::transaction(function () use ($request) {
+            $task = Task::create($request->safe()->except('tag_ids'));
+
+            if ($request->has('tag_ids')) {
+                $task->tags()->sync($request->validated('tag_ids'));
+            }
+            return $task;
+        });
+        return new TaskResource($task->load('tags'));
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(Task $task)
+    {
+        return new TaskResource($task);
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(UpdateTaskRequest $request, Task $task)
+    {
+        DB::transaction(function () use ($request, $task) {
+            $task->update($request->safe()->except('tag_ids'));
+
+            if ($request->has('tag_ids')) {
+                $task->tags()->sync($request->validated('tag_ids'));
+            }
+        });
+        return new TaskResource($task->load('tags'));
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(Task $task)
+    {
+        $task->delete();
+        return response()->noContent();
+    }
+}

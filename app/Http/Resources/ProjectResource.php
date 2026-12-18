@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Models\Project;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -21,6 +22,10 @@ class ProjectResource extends JsonResource
             'status' => $this->status,
             'due_date' => $this->due_date?->toDateString(),
             'created_at' => $this->created_at?->toIso8601String(),
+            'updated_at' => $this->updated_at?->toIso8601String(),
+            'tasks_count' => $this->whenCounted('tasks'),
+            'tasks_done_count' => $this->whenCounted('done_tasks_count'),
+            'tasks' => TaskResource::collection($this->whenLoaded('tasks')),
         ];
     }
 }

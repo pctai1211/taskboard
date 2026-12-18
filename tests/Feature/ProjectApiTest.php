@@ -1,9 +1,6 @@
 <?php
 
 use App\Models\Project;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-
-uses(RefreshDatabase::class);
 
 it('lists projects with pagination', function () {
     Project::factory()->count(15)->create();

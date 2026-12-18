@@ -15,7 +15,10 @@ class ProjectController extends Controller
     public function index()
     {
         return ProjectResource::collection(
-            Project::latest()->paginate(10)
+            Project::withCount([
+                'tasks',
+                'tasks as done_tasks_count' => fn($query) => $query->where('status', \App\Enums\TaskStatus::Done->value),
+            ])->latest()->paginate(10)
         );
     }
 
@@ -33,7 +36,10 @@ class ProjectController extends Controller
      */
     public function show(Project $project)
     {
-        return new ProjectResource($project);
+        return new ProjectResource($project->loadCount([
+            'tasks',
+            'tasks as done_tasks_count' => fn($query) => $query->where('status', \App\Enums\TaskStatus::Done->value),
+        ]));
     }
 
     /**
