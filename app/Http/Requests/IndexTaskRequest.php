@@ -39,6 +39,7 @@ class IndexTaskRequest extends FormRequest
             'sort' => ['sometimes', Rule::in($sorts)],
             'per_page' => ['sometimes', 'integer', 'between:1,100'],
             'include' => ['sometimes', 'string'],
+            'due_before' => ['sometimes', 'date'],
         ];
     }
     public function includes(): array

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\TaskStatus;
 use App\Http\Requests\StoreProjectRequest;
 use App\Http\Requests\UpdateProjectRequest;
 use App\Http\Resources\ProjectResource;
@@ -17,7 +18,7 @@ class ProjectController extends Controller
         return ProjectResource::collection(
             Project::withCount([
                 'tasks',
-                'tasks as done_tasks_count' => fn($query) => $query->where('status', \App\Enums\TaskStatus::Done->value),
+                'tasks as done_tasks_count' => fn($query) => $query->where('status', TaskStatus::Done),
             ])->latest()->paginate(10)
         );
     }
@@ -36,10 +37,19 @@ class ProjectController extends Controller
      */
     public function show(Project $project)
     {
-        return new ProjectResource($project->loadCount([
-            'tasks',
-            'tasks as done_tasks_count' => fn($query) => $query->where('status', \App\Enums\TaskStatus::Done->value),
-        ]));
+        $project
+            ->load([
+                'tasks' => fn($q) => $q
+                    ->where('status', '!=', TaskStatus::Done)
+                    ->orderByDesc('priority')
+                    ->with('tags'),
+            ])
+            ->loadCount([
+                'tasks',
+                'tasks as done_tasks_count' => fn($q) => $q->where('status', TaskStatus::Done),
+            ]);
+
+        return new ProjectResource($project);
     }
 
     /**

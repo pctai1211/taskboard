@@ -11,9 +11,16 @@ class TagController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        return TagResource::collection(Tag::orderBy('name')->get());
+        $tags = Tag::query()
+            ->withCount('tasks')
+            ->when($request->boolean('used'), fn($q) => $q->has('tasks')) // ?used=1: chỉ tag đang được dùng
+            ->orderByDesc('tasks_count')
+            ->orderBy('name')
+            ->get();
+
+        return TagResource::collection($tags);
     }
 
     /**

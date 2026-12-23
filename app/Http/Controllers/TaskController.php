@@ -14,19 +14,20 @@ class TaskController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(IndexTaskRequest $req)
+    public function index(IndexTaskRequest $request)
     {
         $tasks = Task::query()
-            ->with($req->includes())
+            ->with($request->includes())
             ->withCount('comments')
-            ->when($req->validated('status'), fn($q, $v) => $q->where('status', $v))
-            ->when($req->validated('priority'), fn($q, $v) => $q->where('priority', $v))
-            ->when($req->validated('project_id'), fn($q, $v) => $q->where('project_id', $v))
-            ->when($req->validated('tag'), fn($q, $v) => $q->whereHas('tags', fn($t) => $t->where('name', $v)))
-            ->when($req->validated('search'), fn($q, $v) => $q->search($v))
-            ->when($req->boolean('overdue'), fn($q) => $q->overdue())
-            ->sorted($req->validated('sort', '-created_at'))
-            ->paginate($req->integer('per_page', 15))
+            ->when($request->validated('status'), fn($q, $v) => $q->where('status', $v))
+            ->when($request->validated('priority'), fn($q, $v) => $q->where('priority', $v))
+            ->when($request->validated('project_id'), fn($q, $v) => $q->where('project_id', $v))
+            ->when($request->validated('tag'), fn($q, $v) => $q->whereHas('tags', fn($t) => $t->where('name', $v)))
+            ->when($request->validated('search'), fn($q, $v) => $q->search($v))
+            ->when($request->boolean('overdue'), fn($q) => $q->overdue())
+            ->when($request->validated('due_before'), fn($q, $v) => $q->whereDate('due_date', '<=', $v))
+            ->sorted($request->validated('sort', '-created_at'))
+            ->paginate($request->integer('per_page', 15))
             ->withQueryString();
         return TaskResource::collection($tasks);
     }

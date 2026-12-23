@@ -72,3 +72,16 @@ it('does not have N+1 queries when including relations', function () {
 
     expect($many)->toBe($few); // số query không tăng theo số task
 });
+
+it('filters tasks due on or before a date', function () {
+    Task::factory()->create(['due_date' => '2027-01-10 09:00:00']);
+    Task::factory()->create(['due_date' => '2027-01-31 18:00:00']); // cùng ngày, khác giờ → vẫn tính
+    Task::factory()->create(['due_date' => '2027-02-01 08:00:00']);
+    Task::factory()->create(['due_date' => null]);                  // không có hạn → không tính
+
+    $this->getJson('/api/tasks?due_before=2027-01-31')->assertJsonPath('meta.total', 2);
+});
+
+it('rejects an invalid due_before date', function () {
+    $this->getJson('/api/tasks?due_before=abc')->assertJsonValidationErrors('due_before');
+});

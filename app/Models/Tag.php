@@ -18,6 +18,6 @@ class Tag extends Model
 
     public function tasks(): BelongsToMany
     {
-        return $this->belongToMany(Task::class);
+        return $this->belongsToMany(Task::class);
     }
 }
