@@ -15,7 +15,6 @@ it('lists projects with pagination', function () {
         ->assertJsonPath('meta.total', 15);
 });
 
-
 it('creates a project', function () {
     $this->postJson('/api/projects', ['name' => 'Học Laravel'])
         ->assertCreated()

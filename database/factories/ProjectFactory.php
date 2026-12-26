@@ -16,7 +16,6 @@ class ProjectFactory extends Factory
      *
      * @return array<string, mixed>
      */
-
     public function definition(): array
     {
         return [
@@ -26,6 +25,7 @@ class ProjectFactory extends Factory
             'due_date' => fake()->optional()->dateTimeBetween('now', '+2 months'),
         ];
     }
+
     public function archived(): static
     {
         return $this->state(fn() => ['status' => ProjectStatus::Archived]);

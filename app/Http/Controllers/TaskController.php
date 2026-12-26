@@ -7,6 +7,8 @@ use App\Http\Requests\StoreTaskRequest;
 use App\Http\Requests\UpdateTaskRequest;
 use App\Http\Resources\TaskResource;
 use App\Models\Task;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 
 class TaskController extends Controller
@@ -14,7 +16,7 @@ class TaskController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(IndexTaskRequest $request)
+    public function index(IndexTaskRequest $request): AnonymousResourceCollection
     {
         $tasks = Task::query()
             ->with($request->includes())
@@ -29,13 +31,14 @@ class TaskController extends Controller
             ->sorted($request->validated('sort', '-created_at'))
             ->paginate($request->integer('per_page', 15))
             ->withQueryString();
+
         return TaskResource::collection($tasks);
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreTaskRequest $request)
+    public function store(StoreTaskRequest $request): TaskResource
     {
         $task = DB::transaction(function () use ($request) {
             $task = Task::create($request->safe()->except('tag_ids'));
@@ -43,15 +46,17 @@ class TaskController extends Controller
             if ($request->has('tag_ids')) {
                 $task->tags()->sync($request->validated('tag_ids'));
             }
+
             return $task;
         });
+
         return new TaskResource($task->load('tags'));
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(Task $task)
+    public function show(Task $task): TaskResource
     {
         return new TaskResource($task);
     }
@@ -59,7 +64,7 @@ class TaskController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(UpdateTaskRequest $request, Task $task)
+    public function update(UpdateTaskRequest $request, Task $task): TaskResource
     {
         DB::transaction(function () use ($request, $task) {
             $task->update($request->safe()->except('tag_ids'));
@@ -68,15 +73,17 @@ class TaskController extends Controller
                 $task->tags()->sync($request->validated('tag_ids'));
             }
         });
+
         return new TaskResource($task->load('tags'));
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Task $task)
+    public function destroy(Task $task): Response
     {
         $task->delete();
+
         return response()->noContent();
     }
 }

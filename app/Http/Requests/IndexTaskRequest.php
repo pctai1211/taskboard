@@ -10,9 +10,10 @@ use Illuminate\Validation\Rule;
 
 class IndexTaskRequest extends FormRequest
 {
-
     public const SORTABLE = ['created_at', 'due_date', 'priority', 'title'];
+
     public const INCLUDABLE = ['project', 'tags'];
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -29,6 +30,7 @@ class IndexTaskRequest extends FormRequest
     public function rules(): array
     {
         $sorts = collect(self::SORTABLE)->flatMap(fn($f) => [$f, "-{$f}"])->all();
+
         return [
             'status' => ['sometimes', Rule::enum(TaskStatus::class)],
             'priority' => ['sometimes', Rule::enum(TaskPriority::class)],
@@ -42,9 +44,12 @@ class IndexTaskRequest extends FormRequest
             'due_before' => ['sometimes', 'date'],
         ];
     }
+
+    /** @return list<string> */
     public function includes(): array
     {
         $requested = explode(',', $this->validated('include', ''));
+
         return array_values(array_intersect($requested, self::INCLUDABLE));
     }
 }

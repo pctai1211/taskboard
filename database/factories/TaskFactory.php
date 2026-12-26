@@ -29,12 +29,14 @@ class TaskFactory extends Factory
             'project_id' => Project::factory(),
         ];
     }
+
     public function todo(): static
     {
         return $this->state(fn(array $attributes) => [
             'status' => TaskStatus::Todo,
         ]);
     }
+
     public function done(): static
     {
         return $this->state(fn(array $attributes) => [

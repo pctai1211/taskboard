@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Comment;
+use Illuminate\Http\Response;
 
 /**
  * Các hành động chỉ cần id của comment, không cần biết comment thuộc Task hay Project.
@@ -10,7 +11,7 @@ use App\Models\Comment;
  */
 class CommentController extends Controller
 {
-    public function destroy(Comment $comment)
+    public function destroy(Comment $comment): Response
     {
         $comment->delete();
 

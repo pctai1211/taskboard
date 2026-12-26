@@ -2,9 +2,13 @@
 
 namespace App\Http\Resources;
 
+use App\Models\Tag;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/**
+ * @mixin Tag
+ */
 class TagResource extends JsonResource
 {
     /**
@@ -18,7 +22,7 @@ class TagResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'color' => $this->color,
-            'tasks_count' => $this->whenCounted('tasks')
+            'tasks_count' => $this->whenCounted('tasks'),
         ];
     }
 }
